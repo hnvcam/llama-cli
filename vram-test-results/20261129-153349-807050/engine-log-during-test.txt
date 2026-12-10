@@ -1,0 +1,7 @@
+[InkCUDA] Elastic global KV grown: 8192 -> 16384 tokens (max_ctx=65536)
+[InkCUDA] Elastic global KV grown: 16384 -> 24576 tokens (max_ctx=65536)
+[InkCUDA] Elastic global KV grown: 24576 -> 32768 tokens (max_ctx=65536)
+[InkCUDA] Elastic global KV grown: 32768 -> 40960 tokens (max_ctx=65536)
+[InkCUDA] Elastic global KV grown: 40960 -> 49152 tokens (max_ctx=65536)
+[InkCUDA] Elastic global KV grown: 49152 -> 57344 tokens (max_ctx=65536)
+[InkCUDA] Elastic global KV grown: 57344 -> 65536 tokens (max_ctx=65536)

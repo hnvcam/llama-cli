@@ -1,0 +1,5 @@
+PASS: Completed the long prompt and generated 128 tokens without a logged allocation failure
+Input: 65,280 tokens; output limit: 128; elapsed: 149.82s
+GPU peak used: 7,346 MiB; minimum free: 461 MiB
+Config unchanged: True. No server starts, stops or restarts performed.
+One inference request; no warmup or retry. Engine errors take precedence over API usage counts.

@@ -1,0 +1,20 @@
+{
+  "id": "msg_cadc57fc9ea54ac6804b57dd",
+  "type": "message",
+  "role": "assistant",
+  "model": "inkling-2-mini-sq-10",
+  "content": [
+    {
+      "type": "text",
+      "text": "[No answer: the model used all of the reply's token limit while thinking. Ask again with a higher max_tokens or a lower thinking budget (reasoning_budget_tokens).]"
+    }
+  ],
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 1,
+    "output_tokens": 0,
+    "cache_creation_input_tokens": 65279,
+    "cache_read_input_tokens": 0
+  }
+}

@@ -9,6 +9,7 @@
 
 | File | What it is |
 | --- | --- |
+| `qwen3.8-flash-next-q4.sh` | Starts Strata with the local Qwen3.8-Flash-Next UD-Q4_K_XL shards and `qwen3.8-flash-next-q4.json`. Matches the IQ4_XS launcher's 128K context, INT8 KV, 4K prefill, MTP with the full draft vocabulary, GPU order and layer split, and port 1234. |
 | `tensor-override.py` | Computes llama.cpp `-ot` tensor overrides for large MoE models that do not fit in VRAM, and prints a ready-to-run `llama-server` command line. |
 | `qwen3.6-35b-a3b.sh` | Starts the shared Strata API and web chat using `../Strata/strata-qwen36-ud-q4_k_xl.json`: 128K context, Q8 KV, 2K prefill, 14 CPU threads and greedy MTP. API: `http://127.0.0.1:1234/v1`; web chat: `http://127.0.0.1:1234/`. |
 | `BUILD-LLAMA.md` | How I build llama.cpp with CUDA. |

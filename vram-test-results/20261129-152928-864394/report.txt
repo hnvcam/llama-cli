@@ -1,0 +1,5 @@
+FAIL: VRAM exhausted at 63,488 tokens while growing KV to 65,279 tokens
+Input: 65,280 tokens; output limit: 128; elapsed: 136.11s
+GPU peak used: 7,408 MiB; minimum free: 399 MiB
+Config unchanged: True. No server starts, stops or restarts performed.
+One inference request; no warmup or retry. Engine errors take precedence over API usage counts.

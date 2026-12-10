@@ -1,0 +1,25 @@
+{
+  "id": "msg_b337d26173634ce3be6c2f1f",
+  "type": "message",
+  "role": "assistant",
+  "model": "inkling-2-mini-sq-10",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "The user asks: \"This is a single VRAM capacity test. Read this reference material: ... Write a detailed numbered guide to model setup, memory, serving, troubleshooting and performance. Continue for at least 30 points.\"\n\nThey want a detailed numbered guide to model setup, memory, serving, trouble\n\nI have thought about this long enough; time to give my answer.",
+      "signature": ""
+    },
+    {
+      "type": "text",
+      "text": "# Strata Engine and Server: Detailed Setup, Memory, Serving and Performance Guide\n\n## 1. Model choice and pack selection\n\nPick the model by RAM and speed. For 64 GB of RAM: Q"
+    }
+  ],
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 1,
+    "output_tokens": 128,
+    "cache_creation_input_tokens": 65279,
+    "cache_read_input_tokens": 0
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "inference_requests": 1,
+  "prompt_tokens_counted": 65280,
+  "max_output_tokens": 128,
+  "gpu_selector": "GPU-4af3555e-337b-abac-f887-4b6a34e8a698",
+  "response": {
+    "id": "msg_b337d26173634ce3be6c2f1f",
+    "type": "message",
+    "role": "assistant",
+    "model": "inkling-2-mini-sq-10",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "The user asks: \"This is a single VRAM capacity test. Read this reference material: ... Write a detailed numbered guide to model setup, memory, serving, troubleshooting and performance. Continue for at least 30 points.\"\n\nThey want a detailed numbered guide to model setup, memory, serving, trouble\n\nI have thought about this long enough; time to give my answer.",
+        "signature": ""
+      },
+      {
+        "type": "text",
+        "text": "# Strata Engine and Server: Detailed Setup, Memory, Serving and Performance Guide\n\n## 1. Model choice and pack selection\n\nPick the model by RAM and speed. For 64 GB of RAM: Q"
+      }
+    ],
+    "stop_reason": "max_tokens",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 1,
+      "output_tokens": 128,
+      "cache_creation_input_tokens": 65279,
+      "cache_read_input_tokens": 0
+    }
+  },
+  "elapsed_s": 149.81814318800025,
+  "health_after": {
+    "status": "ok",
+    "max_context": 65536,
+    "model": "inkling-2-mini-sq-10",
+    "family": "inkling2",
+    "images": true,
+    "api_key": false,
+    "image_generation": false,
+    "loaded": true,
+    "service": "strata"
+  },
+  "slots_after": [
+    {
+      "id": 0,
+      "n_ctx": 65536,
+      "is_processing": false,
+      "n_prompt_tokens": 65407
+    }
+  ],
+  "server_status_after": {
+    "service": "strata",
+    "model": "inkling-2-mini-sq-10",
+    "loaded": true,
+    "auto_load": true,
+    "structured_output": {
+      "formats": [
+        "json_object",
+        "json_schema"
+      ],
+      "method": "prompt_and_validate",
+      "constrained_decoding": false,
+      "stream_buffered": true
+    },
+    "engine": "strata-inkling-0.1.70",
+    "started": 1795941214,
+    "uptime_s": 165,
+    "cache_max_tokens": 65536,
+    "context": {
+      "native": 65536,
+      "max_positions": 65536
+    },
+    "concurrency": {
+      "serving": 1,
+      "requested": 1
+    },
+    "dialects": [
+      "/v1/chat/completions",
+      "/v1/messages",
+      "/v1/responses"
+    ],
+    "vision": {
+      "enabled": true,
+      "available": true,
+      "error": null
+    },
+    "image_generation": {
+      "enabled": false
+    },
+    "activity": {
+      "requests": 1,
+      "in_flight": 0,
+      "last_request_at": 1795941380
+    },
+    "last_timings": {
+      "cache_n": 0,
+      "prompt_n": 65280,
+      "prompt_ms": 143875.2,
+      "prompt_per_token_ms": 2.204,
+      "prompt_per_second": 453.7,
+      "predicted_n": 128,
+      "predicted_ms": 5789.1,
+      "predicted_per_token_ms": 51.231,
+      "predicted_per_second": 19.5,
+      "draft_n": 0,
+      "draft_n_accepted": 0,
+      "at": 1795941380
+    },
+    "vram": {
+      "elastic": false
+    },
+    "machine": {
+      "at": 1795941380,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 4060",
+        "used_mib": 7728.0,
+        "total_mib": 8188.0,
+        "util_pct": 100,
+        "temp_c": 65,
+        "power_w": null
+      },
+      "ram": {
+        "used_gib": 30.0,
+        "total_gib": 62.6
+      }
+    }
+  },
+  "engine_log_during_test": "[InkCUDA] Elastic global KV grown: 8192 -> 16384 tokens (max_ctx=65536)\n[InkCUDA] Elastic global KV grown: 16384 -> 24576 tokens (max_ctx=65536)\n[InkCUDA] Elastic global KV grown: 24576 -> 32768 tokens (max_ctx=65536)\n[InkCUDA] Elastic global KV grown: 32768 -> 40960 tokens (max_ctx=65536)\n[InkCUDA] Elastic global KV grown: 40960 -> 49152 tokens (max_ctx=65536)\n[InkCUDA] Elastic global KV grown: 49152 -> 57344 tokens (max_ctx=65536)\n[InkCUDA] Elastic global KV grown: 57344 -> 65536 tokens (max_ctx=65536)\n",
+  "peak_used_mib": 7346,
+  "minimum_free_mib": 461,
+  "config_unchanged": true,
+  "verdict": "PASS",
+  "reason": "Completed the long prompt and generated 128 tokens without a logged allocation failure"
+}

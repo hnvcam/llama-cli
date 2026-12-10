@@ -1,0 +1,60 @@
+{
+  "health": {
+    "status": "ok",
+    "max_context": 65536,
+    "model": "inkling-2-mini-sq-10",
+    "family": "inkling2",
+    "images": true,
+    "api_key": false,
+    "image_generation": false,
+    "loaded": true,
+    "service": "strata"
+  },
+  "slots": [
+    {
+      "id": 0,
+      "n_ctx": 65536,
+      "is_processing": false,
+      "n_prompt_tokens": 0
+    }
+  ],
+  "gpu": {
+    "time": "2026-11-29T15:29:29.415557+07:00",
+    "gpus": [
+      {
+        "index": "0",
+        "uuid": "GPU-228a7066-9aeb-f270-4f5a-2b65d5d0027e",
+        "name": "NVIDIA GeForce RTX 5070 Ti",
+        "memory.total": "16303",
+        "memory.used": "8428",
+        "memory.free": "7413",
+        "utilization.gpu": "0",
+        "temperature.gpu": "41"
+      },
+      {
+        "index": "1",
+        "uuid": "GPU-4af3555e-337b-abac-f887-4b6a34e8a698",
+        "name": "NVIDIA GeForce RTX 4060",
+        "memory.total": "8188",
+        "memory.used": "6512",
+        "memory.free": "1295",
+        "utilization.gpu": "0",
+        "temperature.gpu": "48"
+      }
+    ]
+  },
+  "server": "http://127.0.0.1:1234",
+  "config": "/home/hnvcam/Workplace/Strata/strata-inkling2-sq10.json",
+  "config_sha256": "5c5d7f2b2b4b8bcc8f26b4e9671535a7a400bc4be3b3f814dea08aebd61569f5",
+  "counts": [
+    65187,
+    65280
+  ],
+  "sources": [
+    "docs/DETAILS.md",
+    "docs/TERMINAL_LAUNCH.md",
+    "docs/HOW_IT_WORKS.md",
+    "docs/MODELS.md",
+    "docs/MULTI_GPU.md"
+  ]
+}
