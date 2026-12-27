@@ -13,7 +13,8 @@ Accepts a link in any of these forms:
   - hf://<org>/<repo>/tree/main/<folder>
 
 A folder link downloads every file in it, mirroring the repo paths under --path,
-so split GGUF shards stay together. Interrupt and rerun the same command to resume.
+so split GGUF shards stay together. Interrupt and rerun the same command to resume;
+dropped connections are retried automatically, resuming from the partial file.
 
 Examples:
   ./download-model.py hf://mradermacher/Hy-MT2-30B-A3B-i1-GGUF/Hy-MT2-30B-A3B.i1-Q5_K_M.gguf
@@ -25,6 +26,7 @@ Examples:
 
 import argparse
 import fnmatch
+import http.client
 import json
 import os
 import re
@@ -38,6 +40,9 @@ DEFAULT_PATH = "/media/hnvcam/AI/LLAMA_Models/"
 DEFAULT_LIMIT = "6M"
 CHUNK_SIZE = 256 * 1024  # 256 KiB
 PROGRESS_INTERVAL = 0.5  # seconds
+RETRY_BASE_WAIT = 3.0  # seconds before the first automatic retry (grows, capped)
+RETRY_MAX_WAIT = 30.0
+MAX_RETRIES = 100  # connection-level retries per file before giving up
 
 
 def load_env_file(path):
@@ -237,96 +242,139 @@ def get_remote_size(url, token):
 def download(url, dest, token, limit_bytes_per_sec, force):
     remote_size = get_remote_size(url, token)
 
-    resume_from = 0
+    downloaded = 0
     if os.path.exists(dest) and not force:
-        existing = os.path.getsize(dest)
-        if remote_size is not None and existing >= remote_size:
-            print(f"Already fully downloaded: {dest} ({human_bytes(existing)})")
+        downloaded = os.path.getsize(dest)
+        if remote_size is not None and downloaded >= remote_size:
+            print(f"Already fully downloaded: {dest} ({human_bytes(downloaded)})")
             return
-        resume_from = existing
 
-    req = urllib.request.Request(url)
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    if resume_from:
-        req.add_header("Range", f"bytes={resume_from}-")
-
-    mode = "ab" if resume_from else "wb"
-
-    try:
-        resp = urllib.request.urlopen(req)
-    except urllib.error.HTTPError as e:
-        if e.code in (401, 403):
-            raise RuntimeError(
-                f"HTTP {e.code} — the repo may be gated/private. "
-                "Set HF_TOKEN in .env or the environment."
-            ) from e
-        if e.code == 404:
-            raise RuntimeError(f"HTTP 404 — file not found at {url}") from e
-        raise RuntimeError(f"HTTP {e.code}: {e.reason}") from e
-
-    if resume_from and resp.status != 206:
-        # Server ignored the Range request; start over.
-        print("Server doesn't support resuming this file; restarting from scratch.")
-        resp.close()
-        resume_from = 0
-        mode = "wb"
-        req = urllib.request.Request(url)
-        if token:
-            req.add_header("Authorization", f"Bearer {token}")
-        resp = urllib.request.urlopen(req)
-
-    total = remote_size if remote_size is not None else None
-    if resp.status == 206 and "Content-Range" in resp.headers:
-        cr = resp.headers["Content-Range"]  # e.g. "bytes 100-999/1000"
-        m = re.search(r"/(\d+)$", cr)
-        if m:
-            total = int(m.group(1))
+    total = remote_size
 
     print(f"Downloading to {dest}")
     if total:
         print(f"Size: {human_bytes_decimal(total)} ({human_bytes(total)} on disk)"
               f"  |  Limit: {human_bytes(limit_bytes_per_sec)}/s"
-              + (f"  |  Resuming from {human_bytes(resume_from)}" if resume_from else ""))
+              + (f"  |  Resuming from {human_bytes(downloaded)}" if downloaded else ""))
     else:
         print(f"Size: unknown  |  Limit: {human_bytes(limit_bytes_per_sec)}/s")
 
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
 
     session_start = time.time()
     session_bytes = 0
     last_print = 0.0
-    downloaded = resume_from
+    retry = 0
 
     try:
-        with open(dest, mode) as f, resp:
-            while True:
-                chunk = resp.read(CHUNK_SIZE)
-                if not chunk:
-                    break
-                f.write(chunk)
-                downloaded += len(chunk)
-                session_bytes += len(chunk)
+        while True:
+            dropped = None  # reason this attempt ended early, if any
 
-                # Throttle to the requested rate.
-                elapsed = time.time() - session_start
-                expected = session_bytes / limit_bytes_per_sec
-                if expected > elapsed:
-                    time.sleep(expected - elapsed)
-
-                now = time.time()
-                if now - last_print >= PROGRESS_INTERVAL:
-                    last_print = now
-                    speed = session_bytes / max(now - session_start, 1e-6)
-                    if total:
-                        pct = downloaded / total * 100
-                        remaining = (total - downloaded) / max(speed, 1) if speed > 0 else 0
-                        print(f"\r{pct:5.1f}%  {human_bytes(downloaded)}/{human_bytes(total)}"
-                              f"  {human_bytes(speed)}/s  ETA {human_duration(remaining)}   ",
-                              end="", flush=True)
+            try:
+                try:
+                    req = urllib.request.Request(url)
+                    if token:
+                        req.add_header("Authorization", f"Bearer {token}")
+                    if downloaded:
+                        req.add_header("Range", f"bytes={downloaded}-")
+                    resp = urllib.request.urlopen(req)
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 403):
+                        raise RuntimeError(
+                            f"HTTP {e.code} — the repo may be gated/private. "
+                            "Set HF_TOKEN in .env or the environment."
+                        ) from e
+                    if e.code == 404:
+                        raise RuntimeError(f"HTTP 404 — file not found at {url}") from e
+                    if e.code == 416 and downloaded:
+                        # Server won't serve a range from our offset — start over.
+                        downloaded = 0
+                        session_start = time.time()
+                        session_bytes = 0
+                        continue
+                    if e.code >= 500 or e.code in (408, 429):
+                        dropped = f"HTTP {e.code}: {e.reason}"
                     else:
-                        print(f"\r{human_bytes(downloaded)}  {human_bytes(speed)}/s   ",
-                              end="", flush=True)
+                        raise RuntimeError(f"HTTP {e.code}: {e.reason}") from e
+                else:
+                    if downloaded and resp.status != 206:
+                        # Server ignored the Range request; start over.
+                        print("Server doesn't support resuming this file; restarting from scratch.")
+                        resp.close()
+                        downloaded = 0
+                        req = urllib.request.Request(url)
+                        if token:
+                            req.add_header("Authorization", f"Bearer {token}")
+                        resp = urllib.request.urlopen(req)
+
+                    if resp.status == 206 and "Content-Range" in resp.headers:
+                        cr = resp.headers["Content-Range"]  # e.g. "bytes 100-999/1000"
+                        m = re.search(r"/(\d+)$", cr)
+                        if m:
+                            total = int(m.group(1))
+
+                    mode = "ab" if downloaded else "wb"
+                    with open(dest, mode) as f, resp:
+                        while True:
+                            chunk = resp.read(CHUNK_SIZE)
+                            if not chunk:
+                                break
+                            f.write(chunk)
+                            downloaded += len(chunk)
+                            session_bytes += len(chunk)
+
+                            # Throttle to the requested rate.
+                            elapsed = time.time() - session_start
+                            expected = session_bytes / limit_bytes_per_sec
+                            if expected > elapsed:
+                                time.sleep(expected - elapsed)
+
+                            now = time.time()
+                            if now - last_print >= PROGRESS_INTERVAL:
+                                last_print = now
+                                speed = session_bytes / max(now - session_start, 1e-6)
+                                if total:
+                                    pct = downloaded / total * 100
+                                    remaining = (total - downloaded) / max(speed, 1) if speed > 0 else 0
+                                    print(f"\r{pct:5.1f}%  {human_bytes(downloaded)}/{human_bytes(total)}"
+                                          f"  {human_bytes(speed)}/s  ETA {human_duration(remaining)}   ",
+                                          end="", flush=True)
+                                else:
+                                    print(f"\r{human_bytes(downloaded)}  {human_bytes(speed)}/s   ",
+                                          end="", flush=True)
+
+                            if total and downloaded >= total:
+                                break
+
+                    # Stream ended on its own — check whether we actually got everything.
+                    if total and downloaded < total:
+                        dropped = "server closed the connection early"
+                    else:
+                        break
+            except (OSError, http.client.HTTPException) as e:
+                dropped = f"{type(e).__name__}: {e}"
+
+            if dropped is None:
+                continue  # state was reset (HTTP 416); loop reopens the connection
+
+            retry += 1
+            if retry > MAX_RETRIES:
+                raise RuntimeError(
+                    f"Download aborted after {MAX_RETRIES} automatic retries ({dropped}): "
+                    f"have {human_bytes(downloaded)}"
+                    + (f" of {human_bytes(total)}" if total else "")
+                    + ". Rerun the same command to resume."
+                )
+            wait = min(RETRY_BASE_WAIT * retry, RETRY_MAX_WAIT)
+            pct = f" ({downloaded / total * 100:.1f}%)" if total else ""
+            print(f"\nConnection dropped at {human_bytes(downloaded)}{pct} — {dropped}. "
+                  f"Retrying in {wait:.0f}s (attempt {retry}/{MAX_RETRIES})...")
+            time.sleep(wait)
+            # Resume from whatever made it to disk.
+            downloaded = os.path.getsize(dest) if os.path.exists(dest) else 0
+            session_start = time.time()
+            session_bytes = 0
+            last_print = 0.0
     except KeyboardInterrupt:
         print(f"\nInterrupted. Partial file kept at {dest} ({human_bytes(downloaded)}) "
               "— rerun the same command to resume.")
