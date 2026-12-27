@@ -12,7 +12,7 @@ Usage: qwen4-35b-q3.sh
 Starts Qwen4-35B-A3B UD-Q3_K_XL on the RTX 4060 with PolyStrata's strata-poly engine.
 Settings: ~/Workplace/PolyStrata/terminal/strata-qwen4-35b.json
   64k context, Q8_0 KV cache, GPU 1 (RTX 4060) only, CPU vision
-  (mmproj from the UD-Q6_K_XL folder), embedded MTP drafting.
+  (mmproj from the UD-Q3_K_XL folder), embedded MTP drafting.
 Model: /media/hnvcam/AI/LLAMA_Models/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
        (+ shard 00002-of-00002 in the same folder, mapped automatically)
 Local API: http://127.0.0.1:1235/v1
